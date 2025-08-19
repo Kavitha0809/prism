@@ -1,0 +1,156 @@
+import React, { useMemo, useState } from "react";
+import Rectangle3463610 from "./Rectangle3463610.jsx";
+import Frame1272628497 from "./Frame1272628497.jsx";
+import QuotaDetails from "./QuotaDetails.jsx";
+import Frame1000007501 from "./Frame1000007501.jsx";
+
+const defaultData = {
+  SpotAwardRequest: {
+    QuotaDetails: [
+      {
+        DepartmentName: "Information System & AI Data",
+        HeadCount: 17,
+        AwardAllowed: 4,
+        AwardInPipeline: 0,
+        AwardIssued: 3,
+        AwardBalance: 4,
+        Selected: true,
+      },
+      {
+        DepartmentName: "Data Tools",
+        HeadCount: 11,
+        AwardAllowed: 6,
+        AwardInPipeline: 3,
+        AwardIssued: 0,
+        AwardBalance: 2,
+        Selected: false,
+      },
+      {
+        DepartmentName: "Data Source",
+        HeadCount: 34,
+        AwardAllowed: 2,
+        AwardInPipeline: 2,
+        AwardIssued: 0,
+        AwardBalance: 7,
+        Selected: false,
+      },
+    ],
+  },
+};
+
+const ui = {
+  container: { padding: 16 },
+  title: { marginBottom: 12 },
+  sectionLabel: { fontWeight: 600, marginBottom: 8, fontSize: 12, color: "#6B7280" },
+  tableWrapper: {
+    border: "1px solid #E5E7EB",
+    borderRadius: 8,
+    overflow: "hidden",
+    background: "#fff",
+  },
+  theadRow: { background: "transparent", borderBottom: "1px solid #E5E7EB" },
+  th: { textAlign: "center", padding: "18px 24px", fontSize: 12, color: "#101928", fontWeight: 700 },
+  thLeft: { textAlign: "left", padding: "18px 24px", fontSize: 12, color: "#101928", fontWeight: 700 },
+  tr: { borderBottom: "1px solid #EAEAEA" },
+  td: { padding: "18px 24px", verticalAlign: "middle", fontSize: 14 },
+  tdCenter: { padding: "18px 24px", textAlign: "center", verticalAlign: "middle", fontSize: 14 },
+  tdRadio: { width: 56, textAlign: "center" },
+  issuedCell: { textAlign: "center", color: "#1976d2", fontWeight: 600 },
+  greySection: { 
+    background: "#f9fafb", 
+    padding: "24px", 
+    borderRadius: "8px",
+    marginTop: "16px"
+  },
+};
+
+function SpotAwardRow({ row, isSelected, onSelect }) {
+  const computedBalance = useMemo(() => {
+    const allowed = Number(row.AwardAllowed ?? 0);
+    const issued = Number(row.AwardIssued ?? 0);
+    const pipeline = Number(row.AwardInPipeline ?? 0);
+    const provided = row.AwardBalance;
+    const balance = allowed - issued - pipeline;
+    return Number.isFinite(balance) ? balance : provided ?? 0;
+  }, [row]);
+
+  return (
+    <Frame1000007501
+      departmentName={row.DepartmentName}
+      headCount={row.HeadCount}
+      awardAllowed={row.AwardAllowed}
+      awardInPipeline={row.AwardInPipeline}
+      awardIssued={row.AwardIssued}
+      awardBalance={computedBalance}
+      selected={!!row.Selected}
+      onSelect={() => onSelect(row.DepartmentName)}
+    />
+  );
+}
+
+const SpotAwardRequest = ({ data = defaultData, onSelectionChange }) => {
+  const initialRows = useMemo(() => data?.SpotAwardRequest?.QuotaDetails ?? [], [data]);
+  const [rows, setRows] = useState(initialRows);
+
+  const selectedDepartmentName = useMemo(() => {
+    const selected = rows.find((r) => r.Selected);
+    return selected ? selected.DepartmentName : undefined;
+  }, [rows]);
+
+  function handleSelect(departmentName) {
+    setRows((prev) =>
+      prev.map((r) => ({ ...r, Selected: r.DepartmentName === departmentName }))
+    );
+    if (onSelectionChange) {
+      onSelectionChange(departmentName);
+    }
+  }
+
+  function handleSubmit() {
+    console.log("Submitted Spot Award Request", selectedDepartmentName);
+  }
+
+  return (
+    <div style={ui.container}>
+      <div style={ui.title}>
+        <Frame1272628497 />
+      </div>
+
+      <div style={ui.greySection}>
+        <QuotaDetails />
+
+        <div style={ui.tableWrapper}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={ui.theadRow}>
+                <th style={{ ...ui.th, width: 56 }}></th>
+                <th style={ui.thLeft}>Department Name</th>
+                <th style={ui.th}>Head Count</th>
+                <th style={ui.th}>Award Allowed</th>
+                <th style={ui.th}>Award in Pipeline</th>
+                <th style={ui.th}>Award Issued</th>
+                <th style={ui.th}>Award Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, index) => (
+                <SpotAwardRow
+                  key={row.DepartmentName + index}
+                  row={row}
+                  isSelected={!!row.Selected}
+                  onSelect={handleSelect}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div style={{ marginTop: 24 }}>
+          <Rectangle3463610 onSubmit={handleSubmit} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SpotAwardRequest;
